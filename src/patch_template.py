@@ -404,5 +404,46 @@ rep("_jc={jp,pa,g1,no,sj:JLIST.filter(x=>x.c22)};", "_jc={jp,pa:pa.filter(x=>!x.
 rep("$('#opId').innerHTML=isP?`${isG1(J)?'고1 학력평가':J.id.startsWith('g3')?'고3 학력평가':'평가원 기출'}", "$('#opId').innerHTML=isP?`${isG1(J)?'고1 학력평가':J.own?'ShrekMath 창작':J.id.startsWith('g3')?'고3 학력평가':J.id.startsWith('sd-')?esc(J.univ):'평가원 기출'}")
 rep("<dt>출처</dt><dd>${isG1(J)?`시·도교육청 · ${J.year}년 ${J.month} 고1 전국연합학력평가`:J.id.startsWith('g3')?", "<dt>출처</dt><dd>${isG1(J)?`시·도교육청 · ${J.year}년 ${J.month} 고1 전국연합학력평가`:J.own?'ShrekMath 창작 문항 (2022 개정 교육과정 공통수학1)':J.id.startsWith('sd-')?`${esc(J.univ)} (2023 수능대비 자기주도학습자료 수록)`:J.id.startsWith('g3')?")
 
+# ── 학년(고1·고2·고3) → 과목 2단 선택 (2026-12-06): 예전 탭 버튼은 숨기고 상태(S.tab·pfilt.part)만 그대로 쓴다 ──
+rep('      <button data-tab="past">기출관<span class="n" id="nPast">0</span></button>',
+    '      <button data-tab="past">기출관<span class="n" id="nPast">0</span></button>\n      <div id="gnav"><div class="grow" id="gGrade"><button data-g="1"><b>고1</b><small>공통수학</small></button><button data-g="2"><b>고2</b><small>대수·미적Ⅰ·확통</small></button><button data-g="3"><b>고3</b><small>수능·미적Ⅱ·기하</small></button></div><div class="srow" id="gSubj"></div></div>')
+rep("document.querySelectorAll('#tabs button').forEach(b=>{const t=b.firstChild;", "document.querySelectorAll('#tabs button[data-tab]').forEach(b=>{const t=b.firstChild;")
+rep("document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));applyLang();",
+    "document.querySelectorAll('#tabs button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));applyLang();drawGNav();")
+rep("$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;",
+    """const GNAV={1:[['공통수학1','subj','공통수학1'],['공통수학2','subj','공통수학2'],['고1 학평 전체','g1','']],2:[['대수','subj','대수'],['미적분Ⅰ','subj','미적분Ⅰ'],['확률과 통계','subj','확률과 통계']],3:[['수능 기출','past',''],['미적분Ⅱ','subj','미적분Ⅱ'],['기하','subj','기하']]};
+function curGrade(){if(S.tab==='g1')return 1;if(S.tab==='past')return 3;for(const g of [1,2,3])if(GNAV[g].some(r=>r[1]==='subj'&&r[2]===pfilt.part))return g;return S.grade||1}
+function goSub(r){const[,tab,part]=r;Object.assign(pfilt,{year:'',mon:'',part,five:false});S.tab=tab;S.grade=curGrade();save();home();const t=$('#gnav');t&&t.scrollIntoView&&0}
+function drawGNav(){const g=curGrade();S.grade=g;const jc=_jsplit();
+  document.querySelectorAll('#gGrade button').forEach(b=>b.classList.toggle('act',+b.dataset.g===g));
+  const w=$('#gSubj');w.dataset.g=g;w.innerHTML='';
+  for(const r of GNAV[g]){const[name,tab,part]=r;const n=tab==='g1'?jc.g1.length:tab==='past'?jc.pa.length:jc.sj.filter(x=>x.c22===part).length;
+    const b=el('button','',`${esc(name)}<span>${n}</span>`);if(S.tab===tab&&(tab!=='subj'||pfilt.part===part))b.classList.add('act');b.onclick=e=>{e.stopPropagation();goSub(r)};w.append(b)}}
+$('#gGrade').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;e.stopPropagation();const g=+b.dataset.g;if(g===curGrade())return;goSub(GNAV[g][0])};
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(!b)return;""")
+rep("ys.dataset.tab=S.tab;ys.closest('.fgrp').hidden=sj;", "ys.dataset.tab=S.tab;ys.closest('.fgrp').hidden=sj;$('#pPartChips').closest('.fgrp').hidden=sj;")
+rep("$('#heroTitle').innerHTML=sj?'과목별 기초관: <em>교과서 단원 순서대로</em> 쉬운 문제부터'", "$('#heroTitle').innerHTML=sj?`${esc(pfilt.part)}: <em>단원 순서대로</em> 쉬운 문제부터`")
+GNAV_CSS = """
+#tabs>button[data-tab]{display:none!important}
+#tabs{display:block!important;flex:1 1 100%;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#gnav{display:flex;flex-direction:column;gap:10px;padding:8px 0 6px}
+#gGrade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tabs #gGrade button{--a:#16a34a;--b:#0ea5a4;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px!important;border-radius:16px!important;border:2px solid var(--a)!important;background:#ffffff!important;color:var(--a)!important;opacity:1!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#tabs #gGrade button[data-g="2"]{--a:#2563eb;--b:#7c3aed}
+#tabs #gGrade button[data-g="3"]{--a:#ea580c;--b:#db2777}
+#tabs #gGrade button b{font-size:1.35rem;font-weight:900!important;line-height:1.15}
+#tabs #gGrade button small{font-size:.72rem;font-weight:700;opacity:.85;white-space:nowrap}
+#tabs #gGrade button.act{background:linear-gradient(135deg,var(--a),var(--b))!important;color:#ffffff!important;border-color:transparent!important;box-shadow:0 6px 16px -6px var(--a);transform:translateY(-1px)}
+#gSubj{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 6px;--a:#16a34a;--t:#e8f6ee}
+#gSubj::-webkit-scrollbar{display:none}
+#gSubj[data-g="2"]{--a:#2563eb;--t:#e9f0fe}#gSubj[data-g="3"]{--a:#ea580c;--t:#fdefe6}
+#tabs #gSubj button{flex:0 0 auto;display:flex!important;flex-direction:row!important;align-items:center;gap:6px;padding:8px 14px!important;border-radius:999px!important;border:1.5px solid var(--a)!important;background:var(--t)!important;color:#1f2937!important;opacity:1!important;font-size:.98rem!important;font-weight:800!important;cursor:pointer;white-space:nowrap}
+#tabs #gSubj button span{font-size:.74rem;font-weight:800;padding:1px 7px;border-radius:999px;background:#ffffff;color:var(--a)}
+#tabs #gSubj button.act{background:var(--a)!important;color:#ffffff!important;box-shadow:0 4px 12px -5px var(--a)}
+@media (max-width:760px){#tabs{order:9;width:100%}}
+"""
+GNAV_CSS = re.sub(r'#[0-9a-fA-F]{6}\b', lambda m: pre(m.group(0)), GNAV_CSS)
+s = s.replace('<div id="home" class="wrap" hidden>', '<style id="gnavcss">' + GNAV_CSS + '</style>\n<div id="home" class="wrap" hidden>', 1)
+
 open(os.path.join(ROOT, 'template.html'), 'w', encoding='utf-8').write(s)
 print('template.html 생성 (킬러 화면 + 루키 수정)')

@@ -103,10 +103,11 @@ img,video,iframe,canvas,.sheet,.art .paper,#fullSheet,#lb,#gBtn{filter:invert(1)
 .logo .meta{{background:transparent!important;border:1px solid {pre('#e5e7eb')}!important;padding:3px 9px!important;font-size:.72rem}}
 .logo .meta b{{font-weight:600!important}}
 /* 카드 미리보기: 문제 첫 줄부터 읽히게 + 형광펜 */
-.snap .paper{{top:34px!important;height:58%!important}}
-.snap .paper img{{width:135%!important;margin:0 0 0 -2px!important}}
-.snap .paper::before{{background:var(--hl)!important}}
-.snap .paper:has(img)::after{{content:"";position:absolute;left:4px;top:11px;width:74%;height:11px;border-radius:3px;background:color-mix(in srgb,var(--hl) 38%,transparent);mix-blend-mode:multiply;transform:rotate(-.6deg)}}
+/* 꺽쇠(모서리 표시)·기울임·가짜 형광펜 없이, 반듯한 종이에 문제 첫 줄이 또렷하게 */
+.card .art.snap .cm{{display:none!important}}
+.snap .paper{{top:36px!important;left:10px!important;right:10px!important;height:auto!important;max-height:56%;padding:8px 0 6px 8px!important;background:#fff!important;transform:none!important;border-radius:8px!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent 100%)!important;mask-image:linear-gradient(180deg,#000 75%,transparent 100%)!important}}
+.snap .paper img{{width:150%!important;margin:0 0 0 -4px!important}}
+.snap .paper::before{{background:var(--hl)!important;height:5px!important;opacity:1!important}}
 .snap .paper:has(img) img+*{{display:none}}
 /* 굵은 글씨 줄이기 */
 .card .topic{{font-weight:600!important;font-size:.98rem!important;text-shadow:0 1px 6px rgba(0,0,0,.9)!important}}

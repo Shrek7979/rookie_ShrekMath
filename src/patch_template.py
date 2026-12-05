@@ -363,5 +363,40 @@ rep('수능 15·20·21·22·29·30번 자리의 고난도 창작 문항과 2026 
 rep('id="flowNote">제한시간: 킬러 13분 · 고난도 10분 · 준킬러 8분. 넘어도 끝까지 풀 수 있어요.</div>', 'id="flowNote">제한시간: ★ 4분 · ★★ 6분 · ★★★ 8분. 넘어도 끝까지 풀 수 있어요. 문제지 그대로, 공식 정답표로 자동 채점.</div>')
 rep('data-en="No refunds — only solutions. Your receipts (records) stay in this browser."', 'data-en="Your records are saved in this browser. Log in to continue on other devices."')
 
+# ── 과목별 기초관: 2022 개정 교육과정 과목(공통수학1·2, 대수, 미적분Ⅰ, 확률과 통계, 미적분Ⅱ, 기하) → 단원 → 쉬운 문제부터 (2026-12-06) ──
+rep('<button data-tab="g1" class="on">고1 기초관<span class="n" id="nG1">0</span></button>',
+    '<button data-tab="g1" class="on">고1 기초관<span class="n" id="nG1">0</span></button>\n      <button data-tab="subj">과목별 기초관<span class="n" id="nSubj">0</span></button>')
+rep("const TAB_KO={g1:'고1 기초관',", "const TAB_KO={subj:'과목별 기초관',g1:'고1 기초관',")
+rep("TAB_EN={g1:'Grade 10',", "TAB_EN={subj:'By subject',g1:'Grade 10',")
+rep("_jc={jp,pa,g1,no};", "_jc={jp,pa,g1,no,sj:JLIST.filter(x=>x.c22)};")
+rep("PAST=()=>S.tab==='g1'?_jsplit().g1:_jsplit().pa", "PAST=()=>S.tab==='g1'?_jsplit().g1:S.tab==='subj'?_jsplit().sj:_jsplit().pa")
+rep("$('#nG1').textContent=_jsplit().g1.length;", "$('#nG1').textContent=_jsplit().g1.length;$('#nSubj').textContent=_jsplit().sj.length;")
+rep("if(!['g1','past'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1';\n  const essay=S.tab==='essay', japan=S.tab==='japan', past=S.tab==='past'||g1,",
+    "if(!['g1','past','subj'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1', sj=S.tab==='subj';\n  const essay=S.tab==='essay', japan=S.tab==='japan', past=S.tab==='past'||g1||sj,")
+rep("  mosaic();$('#heroTitle').innerHTML=g1?", "  mosaic();$('#heroTitle').innerHTML=sj?'과목별 기초관: <em>교과서 단원 순서대로</em> 쉬운 문제부터':g1?")
+rep("$('#heroText').textContent=g1?", "$('#heroText').textContent=sj?'2022 개정 교육과정 과목(공통수학1·2, 대수, 미적분Ⅰ, 확률과 통계, 미적분Ⅱ, 기하)별로 고1·고3 학력평가와 평가원 기출을 단원 순서대로 모았어요. 단원마다 ★ 기본 → ★★ 실력 → ★★★ 도전 순이라, 왼쪽부터 차례로 풀면 됩니다.':g1?")
+rep("else if(past)$('#footPast').innerHTML=g1?", "else if(past)$('#footPast').innerHTML=sj?'문항: 시·도교육청 고1(2012~2020)·고3(2021~2025) 전국연합학력평가, 한국교육과정평가원 2022~2026학년도 모의평가·수능 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항은 2022 개정 교육과정의 해당 단원에 맞춰 넣었어요. 행렬(공통수학1)은 아직 문항이 없습니다.<br>기록은 이 브라우저에만 저장됩니다.':g1?")
+rep("else if(S.tab==='past'||S.tab==='g1'){pool=PAST()", "else if(S.tab==='past'||S.tab==='g1'||S.tab==='subj'){pool=PAST()")
+rep("if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:'',five:false});",
+    "if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:b.dataset.tab==='subj'?'공통수학1':'',five:false});")
+# 목록: 과목 칩 7개(필수 선택), 시험 고르기는 숨김, 단원별 줄 + 쉬운 문제부터
+rep("const P=PAST();const g1=S.tab==='g1';", "const P=PAST();const g1=S.tab==='g1', sj=S.tab==='subj';if(sj&&!C22.includes(pfilt.part))pfilt.part='공통수학1';")
+rep("ys.dataset.tab=S.tab;ys.length=1;", "ys.dataset.tab=S.tab;ys.closest('.fgrp').hidden=sj;ys.length=1;")
+rep("(g1?[...new Set(P.map(x=>x.subj))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)):['공통','확률과 통계','미적분','기하']).forEach(v=>{const c=el('button','chip',esc(v));",
+    "(sj?C22:g1?[...new Set(P.map(x=>x.subj))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)):['공통','확률과 통계','미적분','기하']).forEach(v=>{const c=el('button','chip',esc(v)+(sj?` <small>${P.filter(x=>x.c22===v).length}</small>`:''));")
+rep("$('#pPartLbl').textContent=g1?'단원':'과목'}", "$('#pPartLbl').textContent=g1?'단원':'과목'}\n  document.querySelectorAll('#pfilters .chip[data-k=part]').forEach(c=>c.classList.toggle('on',c.dataset.v===pfilt.part));")
+rep("(!pfilt.part||(g1?x.subj:x.part)===pfilt.part)", "(sj||!pfilt.year||x.year===pfilt.year)&&(sj||!pfilt.mon||x.month===pfilt.mon)&&(!pfilt.part||(g1?x.subj:sj?x.c22:x.part)===pfilt.part)")
+rep("  let last='',track=null;\n  for(const x of L){\n    const g=pName(x);",
+    "  if(sj)L=[...L].sort((a,b)=>a.uo-b.uo||a.stars-b.stars||(isG1(a)?0:1)-(isG1(b)?0:1)||b.year.localeCompare(a.year)||a.num-b.num);\n  const gName=x=>sj?`${x.uo+1}. ${x.u22}`:pName(x);\n  let last='',track=null;\n  for(const x of L){\n    const g=gName(x);")
+rep("track=newRow(g,L.filter(y=>pName(y)===g).length)", "track=newRow(g,L.filter(y=>gName(y)===g).length)")
+rep("const RDN={1:'기본',2:'실력',3:'도전'};", "const RDN={1:'기본',2:'실력',3:'도전'};\nconst C22=['공통수학1','공통수학2','대수','미적분Ⅰ','확률과 통계','미적분Ⅱ','기하'];")
+rep("$('#pfilters').onclick=e=>{const b=e.target.closest('button.chip');if(!b||!b.dataset.k)return;const k=b.dataset.k;\n  if(k==='part'){pfilt.part=pfilt.part===b.dataset.v?'':b.dataset.v;",
+    "$('#pfilters').onclick=e=>{const b=e.target.closest('button.chip');if(!b||!b.dataset.k)return;const k=b.dataset.k;\n  if(k==='part'){pfilt.part=pfilt.part===b.dataset.v&&S.tab!=='subj'?'':b.dataset.v;")
+rep("<span class=\"num\">${x.year}${isG1(x)?'년':'학년도'} ${isG1(x)?x.month:(x.month==='11월'?'수능':x.month+' 모평')}</span>", "<span class=\"num\">${esc(x.lab||x.year)}</span>")
+s = s.replace("</style>", """.card .top>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs button[data-tab="subj"].on{box-shadow:inset 0 -3px 0 #ff9f3a}
+#pPartChips .chip small{opacity:.6;font-size:.78em;margin-left:2px}
+</style>""", 1)
+
 open(os.path.join(ROOT, 'template.html'), 'w', encoding='utf-8').write(s)
 print('template.html 생성 (킬러 화면 + 루키 수정)')

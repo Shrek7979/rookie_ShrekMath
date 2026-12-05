@@ -48,6 +48,9 @@
 #fullSheet.padoff #fsPad .padlbl{display:none!important}
 #fsPad .padtip{position:absolute;inset:0;display:grid;place-items:center;color:#c5bda6;font-size:.95rem;pointer-events:none}
 @media (max-width:900px){#fullSheet .fsexam{max-height:46%!important}#fsPad .padbar button{font-size:.74rem;padding:4px 7px}#fsPad .padbar .pc{width:24px;height:24px}}
+.card .top>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs button[data-tab="subj"].on{box-shadow:inset 0 -3px 0 #ff9f3a}
+#pPartChips .chip small{opacity:.6;font-size:.78em;margin-left:2px}
 </style>
 <style id="rookieLight">
 html{filter:invert(1) hue-rotate(180deg);background:#090400}
@@ -705,6 +708,7 @@ details.orig summary{cursor:pointer;color:#8a8577;font-size:.9rem;margin-bottom:
     <a class="logo" id="logoHome" href="#" title="홈으로"><img class="rkico" src="/icon-192.png" alt="">루키들의 <em>수학몰</em><span class="meta"><span class="tot" id="nTotal"></span><span class="vis" id="nVisit" hidden></span></span><small>ROOKIES' MATH MALL · by ShrekMath</small></a>
     <nav id="tabs">
       <button data-tab="g1" class="on">고1 기초관<span class="n" id="nG1">0</span></button>
+      <button data-tab="subj">과목별 기초관<span class="n" id="nSubj">0</span></button>
       
       <button data-tab="past">기출관<span class="n" id="nPast">0</span></button>
       <span hidden><span id="nKiller"></span><span id="nEssay"></span><span id="nJapan"></span></span>
@@ -926,6 +930,7 @@ const REVIEW_DAYS=[3,7,14];   // 오답·시간초과 문항 복습 주기(일)
 const RANKS=[[0,'씨앗'],[3,'새싹'],[10,'떡잎'],[25,'줄기'],[45,'꽃'],[72,'열매']];   // 마지막 기준은 전체 문항 수로 자동 조정
 const LIMIT={3:8,2:6,1:4};   // 제한시간(분): ★★★ 8 · ★★ 6 · ★ 4
 const RDN={1:'기본',2:'실력',3:'도전'};
+const C22=['공통수학1','공통수학2','대수','미적분Ⅰ','확률과 통계','미적분Ⅱ','기하'];
 const UCOL={"중학 복습": "#a85100", "다항식": "#00965e", "복소수·이차방정식": "#a879ff", "이차함수": "#e66003", "여러 방정식·부등식": "#0090ae", "도형의 방정식": "#448bff", "집합과 명제": "#ff65b6", "함수": "#008f7d", "경우의 수·확률·수열": "#246c00", "기타": "#505f74", "공통": "#00965e", "확률과 통계": "#e66003", "미적분": "#448bff", "기하": "#a879ff", "지수·로그": "#a85100", "삼각함수": "#ff65b6", "수열": "#a879ff", "함수의 극한": "#0090ae", "미분": "#448bff", "적분": "#00965e", "경우의 수": "#e66003", "확률": "#f562ff", "통계": "#246c00", "수열의 극한": "#8386ff", "미분법": "#0091d5", "적분법": "#008f7d", "이차곡선": "#c26fff", "평면벡터": "#ff6e8d", "공간도형": "#1ba4c5"};const UC=x=>UCOL[x.unit]||UCOL[x.subj]||UCOL[x.part]||'#5a5a5a';
 const UCOLR={"중학 복습": "#f59e0b", "다항식": "#10b981", "복소수·이차방정식": "#8b5cf6", "이차함수": "#f97316", "여러 방정식·부등식": "#06b6d4", "도형의 방정식": "#3b82f6", "집합과 명제": "#ec4899", "함수": "#14b8a6", "경우의 수·확률·수열": "#84cc16", "기타": "#94a3b8", "공통": "#10b981", "확률과 통계": "#f97316", "미적분": "#3b82f6", "기하": "#8b5cf6", "지수·로그": "#f59e0b", "삼각함수": "#ec4899", "수열": "#8b5cf6", "함수의 극한": "#06b6d4", "미분": "#3b82f6", "적분": "#10b981", "경우의 수": "#f97316", "확률": "#d946ef", "통계": "#84cc16", "수열의 극한": "#6366f1", "미분법": "#0ea5e9", "적분법": "#14b8a6", "이차곡선": "#a855f7", "평면벡터": "#f43f5e", "공간도형": "#0891b2"};const UCR=x=>UCOLR[x.unit]||UCOLR[x.subj]||UCOLR[x.part]||'#facc15';
 const UNIT_ORDER=['중학 복습','다항식','복소수·이차방정식','이차함수','여러 방정식·부등식','도형의 방정식','집합과 명제','함수','경우의 수·확률·수열','기타'];
@@ -968,8 +973,8 @@ let LIST=[],ELIST=[],JLIST=[],D=null,E=null,J=null,pages=[],cur=0,unlocked=false
 let filt={subj:'',type:'',hard:false,full:false,wrong:false,review:false,todo:false}, efilt={univ:'',round:'',todo:false}, jfilt={univ:'',year:'',subj:'',track:'',five:false,todo:false}, pfilt={year:'',mon:'',part:'',five:false,todo:false};
 /* 일본관·기출관 목록과 화면 번호는 JLIST가 바뀔 때만 한 번 계산 (카드마다 전체를 다시 걸러 느렸음) */
 let _jc=null,_jcSrc=null;
-function _jsplit(){if(_jcSrc!==JLIST){const jp=[],pa=[],g1=[],no=new Map();for(const x of JLIST){const a=x.kind!=='past'?jp:x.part==='고1'?g1:pa;a.push(x);no.set(x,a.length)}_jc={jp,pa,g1,no};_jcSrc=JLIST}return _jc}
-const JP=()=>_jsplit().jp, PAST=()=>S.tab==='g1'?_jsplit().g1:_jsplit().pa, isG1=x=>x&&x.part==='고1';
+function _jsplit(){if(_jcSrc!==JLIST){const jp=[],pa=[],g1=[],no=new Map();for(const x of JLIST){const a=x.kind!=='past'?jp:x.part==='고1'?g1:pa;a.push(x);no.set(x,a.length)}_jc={jp,pa,g1,no,sj:JLIST.filter(x=>x.c22)};_jcSrc=JLIST}return _jc}
+const JP=()=>_jsplit().jp, PAST=()=>S.tab==='g1'?_jsplit().g1:S.tab==='subj'?_jsplit().sj:_jsplit().pa, isG1=x=>x&&x.part==='고1';
 // 화면 번호(#J·#P): 관 안에서의 순서. 내부 num 은 기록 보존을 위해 추가분이 뒤에 이어 붙어 있어 그대로 쓰지 않는다
 const JNO=x=>String(_jsplit().no.get(x)||0).padStart(3,'0');
 /* ───────── 영어 모드 (시범: 기출관만) ───────── */
@@ -991,7 +996,7 @@ const pTrack=x=>EN()?`${PART_EN[x.part]||x.part} · Q${x.num0}`:x.track;
 const DIFF_EN=s=>s>=5?'Killer':s>=4?'Hard':'Semi-killer';
 const STAGE_EN={solve:['Solve','try it first, like the real exam'],intro:['Profile','about this item'],answer:['Solution','worked solution'],end:['Wrap-up','check yourself']};
 const stg=k=>(LP()&&STAGE_EN[k])||(LJ()&&STAGE_JA[k])||STAGE[k];
-const TAB_KO={g1:'고1 기초관',killer:'킬러관',essay:'논술관',past:'기출관',japan:'일본관'}, TAB_EN={g1:'Grade 10',killer:'Killer',essay:'Essay',past:'Past',japan:'Japan'};
+const TAB_KO={subj:'과목별 기초관',g1:'고1 기초관',killer:'킬러관',essay:'논술관',past:'기출관',japan:'일본관'}, TAB_EN={subj:'By subject',g1:'Grade 10',killer:'Killer',essay:'Essay',past:'Past',japan:'Japan'};
 function applyLang(){
   document.documentElement.lang=EN()?'en':'ko';
   const jb=$('#jpBtn');if(jb){jb.textContent=JA()?'한국어':'JP';jb.title=JA()?'한국어로 보기':'日本語で見る(日本館)'}
@@ -1090,10 +1095,10 @@ function home(){
   $('#home').classList.toggle('returning',!!(Object.keys(S.rec||{}).length||Object.keys(S.erec||{}).length||Object.keys(S.jrec||{}).length));showResume();requestAnimationFrame(fitBar);
   $('#author').textContent=SITE.author;document.querySelectorAll('.author').forEach(e=>e.textContent=SITE.author);
   if(SITE.blog){const a=$('#bloglink');a.hidden=false;a.href=SITE.blog;a.textContent='블로그 ↗'}
-  $('#nKiller').textContent=LIST.length;$('#nEssay').textContent=ELIST.length;$('#nJapan').textContent=JP().length;$('#nPast').textContent=_jsplit().pa.length;$('#nG1').textContent=_jsplit().g1.length;setTot();
+  $('#nKiller').textContent=LIST.length;$('#nEssay').textContent=ELIST.length;$('#nJapan').textContent=JP().length;$('#nPast').textContent=_jsplit().pa.length;$('#nG1').textContent=_jsplit().g1.length;$('#nSubj').textContent=_jsplit().sj.length;setTot();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));applyLang();
-  if(!['g1','past'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1';
-  const essay=S.tab==='essay', japan=S.tab==='japan', past=S.tab==='past'||g1, other=essay||japan||past;
+  if(!['g1','past','subj'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1', sj=S.tab==='subj';
+  const essay=S.tab==='essay', japan=S.tab==='japan', past=S.tab==='past'||g1||sj, other=essay||japan||past;
   for(const [k,id] of [['semi','#setSemi'],['kill','#setKill']]){const sb=$(id);if(!sb)continue;const T=SETS[k];const live=S.set&&!S.set.done&&(S.set.kind||'')===k;
     sb.classList.toggle('go',!!live);
     if(live){sb.innerHTML=`▶ ${T.name} 이어서 <small>${S.set.idx+1}/${S.set.items.length}</small>`;sb.onclick=()=>location.hash='q'+S.set.items[S.set.idx]}
@@ -1102,11 +1107,11 @@ function home(){
   $('#footKiller').hidden=other;$('#footEssay').hidden=!essay;$('#footJapan').hidden=!japan;$('#footPast').hidden=!past;
   $('#flowKiller').hidden=other;$('#flowEssay').hidden=!essay;$('#flowJapan').hidden=!japan;$('#flowPast').hidden=!past;$('#jpBtn').hidden=!japan;
   $('#flowNote').textContent=past?'제한시간: ★ 4분 · ★★ 6분 · ★★★ 8분. 넘어도 끝까지 풀 수 있어요. 문제지 그대로, 공식 정답표로 자동 채점.':japan?'제한시간: ★★ 15분 · ★★★ 20분 · ★★★★ 25분 · ★★★★★ 35분. 종이에 풀고, 해설을 본 뒤 맞음·부분·틀림을 스스로 표시합니다.':essay?'제한시간은 대학 시험시간을 문항 수로 나눈 값. 답안은 종이에 쓰고, 예시답안·채점기준을 보며 스스로 점수를 매깁니다.':'제한시간: 킬러 13분 · 고난도 10분 · 준킬러 8분. 넘어도 끝까지 풀 수 있어요.';
-  mosaic();$('#heroTitle').innerHTML=g1?'고1 기초관: <em>한 문제씩</em> 기본기 쌓기':past?'기출관: 평가원 기출의 <em>2~3점과 쉬운 4점</em>':japan?'일본관: 도쿄대·교토대의 <em>서술형 한 문제</em>':essay?'논술관: 대학이 <em>직접 쓴 답안으로</em>':'루키들의 수학몰: <em>기본기부터</em> 한 문제씩';
-  $('#heroText').textContent=g1?'2012~2020년 고1 전국연합학력평가에서 2점·3점 위주로 고른 문항입니다. 문제지 이미지 그대로 시험처럼 풀고, 공식 정답으로 바로 채점합니다. 유사문항(쌍둥이 문제)으로 같은 개념을 한 번 더 확인하세요.':past?'2022~2026학년도 6월·9월 모의평가와 수능의 공통 1~10·16~19번, 선택과목(확률과 통계·미적분·기하) 23~27번. 문제지 이미지 그대로 시험처럼 풀고, 평가원 정답으로 바로 채점합니다.':japan?'도쿄대·교토대·도쿄공업대 등 일본 대학 입시 수학(2021–2026)에서 난이도 ★2~★5 문항 586제를 골랐습니다. 서술형 문제를 시험처럼 풀고 해설로 스스로 점검합니다.':essay?'대학별 수리논술 기출을 시험처럼 풀고, 대학이 발표한 예시답안과 채점기준으로 스스로 채점합니다. 제시문은 옆에 고정, 답안은 소문항마다 한 장씩.':'2012~2020년 고1 전국연합학력평가에서 2점·3점 위주로 고른 문항입니다. 문제지 이미지 그대로 시험처럼 풀고, 공식 정답으로 바로 채점합니다. 유사문항(쌍둥이 문제)으로 같은 개념을 한 번 더 확인하세요.';
+  mosaic();$('#heroTitle').innerHTML=sj?'과목별 기초관: <em>교과서 단원 순서대로</em> 쉬운 문제부터':g1?'고1 기초관: <em>한 문제씩</em> 기본기 쌓기':past?'기출관: 평가원 기출의 <em>2~3점과 쉬운 4점</em>':japan?'일본관: 도쿄대·교토대의 <em>서술형 한 문제</em>':essay?'논술관: 대학이 <em>직접 쓴 답안으로</em>':'루키들의 수학몰: <em>기본기부터</em> 한 문제씩';
+  $('#heroText').textContent=sj?'2022 개정 교육과정 과목(공통수학1·2, 대수, 미적분Ⅰ, 확률과 통계, 미적분Ⅱ, 기하)별로 고1·고3 학력평가와 평가원 기출을 단원 순서대로 모았어요. 단원마다 ★ 기본 → ★★ 실력 → ★★★ 도전 순이라, 왼쪽부터 차례로 풀면 됩니다.':g1?'2012~2020년 고1 전국연합학력평가에서 2점·3점 위주로 고른 문항입니다. 문제지 이미지 그대로 시험처럼 풀고, 공식 정답으로 바로 채점합니다. 유사문항(쌍둥이 문제)으로 같은 개념을 한 번 더 확인하세요.':past?'2022~2026학년도 6월·9월 모의평가와 수능의 공통 1~10·16~19번, 선택과목(확률과 통계·미적분·기하) 23~27번. 문제지 이미지 그대로 시험처럼 풀고, 평가원 정답으로 바로 채점합니다.':japan?'도쿄대·교토대·도쿄공업대 등 일본 대학 입시 수학(2021–2026)에서 난이도 ★2~★5 문항 586제를 골랐습니다. 서술형 문제를 시험처럼 풀고 해설로 스스로 점검합니다.':essay?'대학별 수리논술 기출을 시험처럼 풀고, 대학이 발표한 예시답안과 채점기준으로 스스로 채점합니다. 제시문은 옆에 고정, 답안은 소문항마다 한 장씩.':'2012~2020년 고1 전국연합학력평가에서 2점·3점 위주로 고른 문항입니다. 문제지 이미지 그대로 시험처럼 풀고, 공식 정답으로 바로 채점합니다. 유사문항(쌍둥이 문제)으로 같은 개념을 한 번 더 확인하세요.';
   if(japan&&JA()){$('#heroTitle').innerHTML='日本館:東大・京大の<em>記述式の1問</em>';$('#heroText').textContent='東京大学・京都大学・東京工業大学など日本の大学入試数学(2021–2026)から難易度★2〜★5の586問を選びました。「日・類題」マークの問題は日本語で読めて、解説のあとに自作の類題(日本語)があります。';$('#flowNote').textContent='制限時間:★★ 15分・★★★ 20分・★★★★ 25分・★★★★★ 35分。紙に解き、解説を見てから「合っていた・部分的・間違えた」を自分で記録します。'}
   if(past&&EN()){$('#heroTitle').innerHTML='Past Exams: killer problems <em>KICE actually set</em>';$('#heroText').textContent='Questions 11–15 and 20–22 (Common), 28–30 (Calculus), and 28–30 (Probability & Statistics, Geometry) from the 2022–2026 June/September mock exams and CSATs. Solve them like the real test and get graded instantly with the official answer key. Every item has an English translation; the original Korean page is available under each problem.';$('#flowNote').textContent='Time limits: Q22 and Q30 13 min · Q13, 15, 21, 29 and Calculus Q28 10 min · others 8 min. Graded with the official KICE answer key.';$('#footPast').innerHTML='Source: Korea Institute for Curriculum and Evaluation (KICE), math section of the 2022–2026 June/September mock exams and CSATs (odd-numbered form). English translations by ShrekMath for study use; the Korean original is authoritative.<br>Your records are saved only in this browser.'}
-  else if(past)$('#footPast').innerHTML=g1?'문항: 시·도교육청 2012~2020년 고1 전국연합학력평가 수학 영역 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항이라 지금 교과서와 단원 이름이 다를 수 있어요. 유사문항은 ShrekMath가 새로 썼습니다.<br>기록은 이 브라우저에만 저장됩니다.':'문항: 한국교육과정평가원 2022~2026학년도 6월·9월 모의평가와 대학수학능력시험 수학 영역 (홀수형, 문제지 이미지 그대로, 평가원 정답표로 자동 채점). 해설은 EBSi 등에서 확인하세요.<br>더 어려운 문제는 <a href="https://killershrekmath.vercel.app" target="_blank" rel="noopener">킬러들의 수학몰</a>에서.';
+  else if(past)$('#footPast').innerHTML=sj?'문항: 시·도교육청 고1(2012~2020)·고3(2021~2025) 전국연합학력평가, 한국교육과정평가원 2022~2026학년도 모의평가·수능 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항은 2022 개정 교육과정의 해당 단원에 맞춰 넣었어요. 행렬(공통수학1)은 아직 문항이 없습니다.<br>기록은 이 브라우저에만 저장됩니다.':g1?'문항: 시·도교육청 2012~2020년 고1 전국연합학력평가 수학 영역 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항이라 지금 교과서와 단원 이름이 다를 수 있어요. 유사문항은 ShrekMath가 새로 썼습니다.<br>기록은 이 브라우저에만 저장됩니다.':'문항: 한국교육과정평가원 2022~2026학년도 6월·9월 모의평가와 대학수학능력시험 수학 영역 (홀수형, 문제지 이미지 그대로, 평가원 정답표로 자동 채점). 해설은 EBSi 등에서 확인하세요.<br>더 어려운 문제는 <a href="https://killershrekmath.vercel.app" target="_blank" rel="noopener">킬러들의 수학몰</a>에서.';
   if(EN()&&!past&&!window.__enNote){window.__enNote=1;toast('English is available in Past Exams for now (기출관만 영어 지원)')}
   // 통계
   const g=graded(),ok=g.filter(r=>r.ok).length;const [r,nx]=rankOf(g.length);
@@ -1295,19 +1300,22 @@ function homeJapan(){
   }
 }
 function homePast(){
-  const grid=$('#grid');grid.innerHTML='';const P=PAST();const g1=S.tab==='g1';
-  const ys=$('#pYearSel');if(ys.dataset.tab!==S.tab){ys.dataset.tab=S.tab;ys.length=1;ys.options[0].textContent=g1?'모든 연도':'모든 학년도';
+  const grid=$('#grid');grid.innerHTML='';const P=PAST();const g1=S.tab==='g1', sj=S.tab==='subj';if(sj&&!C22.includes(pfilt.part))pfilt.part='공통수학1';
+  const ys=$('#pYearSel');if(ys.dataset.tab!==S.tab){ys.dataset.tab=S.tab;ys.closest('.fgrp').hidden=sj;ys.length=1;ys.options[0].textContent=g1?'모든 연도':'모든 학년도';
     const ms=$('#pMonSel');ms.length=0;(g1?[['','3·6·9·11월'],['3월','3월'],['6월','6월'],['9월','9월'],['11월','11월']]:[['','6월·9월·수능'],['6월','6월 모의평가'],['9월','9월 모의평가'],['11월','수능']]).forEach(([v,t])=>{const o=el('option',null,t);o.value=v;ms.append(o)});
-    const pc=$('#pPartChips');pc.innerHTML='';(g1?[...new Set(P.map(x=>x.subj))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)):['공통','확률과 통계','미적분','기하']).forEach(v=>{const c=el('button','chip',esc(v));c.dataset.k='part';c.dataset.v=v;pc.append(c)});$('#pPartLbl').textContent=g1?'단원':'과목'}
+    const pc=$('#pPartChips');pc.innerHTML='';(sj?C22:g1?[...new Set(P.map(x=>x.subj))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)):['공통','확률과 통계','미적분','기하']).forEach(v=>{const c=el('button','chip',esc(v)+(sj?` <small>${P.filter(x=>x.c22===v).length}</small>`:''));c.dataset.k='part';c.dataset.v=v;pc.append(c)});$('#pPartLbl').textContent=g1?'단원':'과목'}
+  document.querySelectorAll('#pfilters .chip[data-k=part]').forEach(c=>c.classList.toggle('on',c.dataset.v===pfilt.part));
   if(ys.options.length<=1){[...new Set(P.map(x=>x.year))].sort().reverse().forEach(y=>{const o=el('option',null,y+'학년도');o.value=y;ys.append(o)})}[...ys.options].forEach(o=>{if(o.value)o.textContent=EN()?o.value:o.value+(g1?'년':'학년도')});
-  let L=P.filter(x=>(!pfilt.year||x.year===pfilt.year)&&(!pfilt.mon||x.month===pfilt.mon)&&(!pfilt.part||(g1?x.subj:x.part)===pfilt.part)&&(!pfilt.five||x.stars>=3)&&(!pfilt.todo||!S.jrec[x.num]));
+  let L=P.filter(x=>(!pfilt.year||x.year===pfilt.year)&&(!pfilt.mon||x.month===pfilt.mon)&&(sj||!pfilt.year||x.year===pfilt.year)&&(sj||!pfilt.mon||x.month===pfilt.mon)&&(!pfilt.part||(g1?x.subj:sj?x.c22:x.part)===pfilt.part)&&(!pfilt.five||x.stars>=3)&&(!pfilt.todo||!S.jrec[x.num]));
   if(!L.length){grid.append(el('div','empty','조건에 맞는 문제가 없어요'));return}
   L=[...L].sort((a,b)=>b.year.localeCompare(a.year)||['11월','9월','6월','3월'].indexOf(a.month)-['11월','9월','6월','3월'].indexOf(b.month)||a.num-b.num);
+  if(sj)L=[...L].sort((a,b)=>a.uo-b.uo||a.stars-b.stars||(isG1(a)?0:1)-(isG1(b)?0:1)||b.year.localeCompare(a.year)||a.num-b.num);
+  const gName=x=>sj?`${x.uo+1}. ${x.u22}`:pName(x);
   let last='',track=null;
   for(const x of L){
-    const g=pName(x);if(g!==last){last=g;track=newRow(g,L.filter(y=>pName(y)===g).length)}
+    const g=gName(x);if(g!==last){last=g;track=newRow(g,L.filter(y=>gName(y)===g).length)}
     const c=el('button','card');const rec=S.jrec[x.num];c.style.setProperty('--dc',UC(x));c.style.setProperty('--hl',UCR(x));c.dataset.big=String(x.num0);
-    c.innerHTML=`<div class="top"><span><span class="num">${x.year}${isG1(x)?'년':'학년도'} ${isG1(x)?x.month:(x.month==='11월'?'수능':x.month+' 모평')}</span>${x.en?' <b class="enb">EN</b>':''}</span><span class="subj" style="--sc:${SC(x.subj)}">${esc(EN()?(PART_EN[x.part]||x.part):x.part)}</span></div>
+    c.innerHTML=`<div class="top"><span><span class="num">${esc(x.lab||x.year)}</span>${x.en?' <b class="enb">EN</b>':''}</span><span class="subj" style="--sc:${SC(x.subj)}">${esc(EN()?(PART_EN[x.part]||x.part):x.part)}</span></div>
       <div class="topic">${esc(x.track)}</div>
       <div class="meta"><span><span class="stars">${'★'.repeat(x.stars)}${'☆'.repeat(3-x.stars)}</span><span class="dbadge">${RDN[x.stars]}</span></span><span><span class="tag">${EN()?(x.choice?'Multiple choice':'Short answer')+' · '+(LIMIT[x.stars]||8)+' min'+(x.answer==null?' · no key':''):(x.choice?'5지선다':'단답형')+' · '+(LIMIT[x.stars]||8)+'분'+(x.sim?' · 🌱유사':'')}</span></span></div>`;
     c.insertBefore(artEl(x.text,x.subj,x.art,x.id,UC(x),null,x.qimg&&x.qimg[0]),c.querySelector('.topic'));tagPay(c,x);
@@ -1316,7 +1324,7 @@ function homePast(){
   }
 }
 $('#pfilters').onclick=e=>{const b=e.target.closest('button.chip');if(!b||!b.dataset.k)return;const k=b.dataset.k;
-  if(k==='part'){pfilt.part=pfilt.part===b.dataset.v?'':b.dataset.v;document.querySelectorAll('#pfilters .chip[data-k=part]').forEach(c=>c.classList.toggle('on',c.dataset.v===pfilt.part))}
+  if(k==='part'){pfilt.part=pfilt.part===b.dataset.v&&S.tab!=='subj'?'':b.dataset.v;document.querySelectorAll('#pfilters .chip[data-k=part]').forEach(c=>c.classList.toggle('on',c.dataset.v===pfilt.part))}
   else{pfilt[k]=!pfilt[k];b.classList.toggle('on',pfilt[k])}
   home()};
 $('#pYearSel').onchange=e=>{pfilt.year=e.target.value;home()};$('#pMonSel').onchange=e=>{pfilt.mon=e.target.value;home()};
@@ -1349,9 +1357,9 @@ $('#setClose').onclick=()=>{$('#setResult').hidden=true;S.set=null;save();locati
 $('#logoHome').onclick=$('#logoOp').onclick=e=>{e.preventDefault();S.tab='g1';save();if(location.hash){history.pushState(null,'',location.pathname+location.search)}home();window.scrollTo({top:0,behavior:'smooth'})};
 $('#jpBtn').onclick=()=>{S.jlang=JA()?'ko':'ja';save();applyLang();if(!$('#op').hidden&&mode==='japan'&&J)openJapan(J.num,cur);else home()};
 $('#langBtn').onclick=()=>{S.lang=EN()?'ko':'en';save();applyLang();if(!$('#op').hidden&&mode==='japan'&&J)openJapan(J.num,cur);else home()};
-$('#randBtn').onclick=()=>{let pool,pre;if(S.tab==='essay'){pool=ELIST.filter(x=>!S.erec[x.num]);pre='e'}else if(S.tab==='japan'){pool=JP().filter(x=>!S.jrec[x.num]);pre='j'}else if(S.tab==='past'||S.tab==='g1'){pool=PAST().filter(x=>!S.jrec[x.num]);pre='j'}else{pool=LIST.filter(x=>!S.rec[x.num]);pre='q'}
+$('#randBtn').onclick=()=>{let pool,pre;if(S.tab==='essay'){pool=ELIST.filter(x=>!S.erec[x.num]);pre='e'}else if(S.tab==='japan'){pool=JP().filter(x=>!S.jrec[x.num]);pre='j'}else if(S.tab==='past'||S.tab==='g1'||S.tab==='subj'){pool=PAST().filter(x=>!S.jrec[x.num]);pre='j'}else{pool=LIST.filter(x=>!S.rec[x.num]);pre='q'}
   if(!pool.length){toast('이 관의 상품은 다 털었어요!');return}const x=pool[Math.floor(Math.random()*pool.length)];location.hash=pre+x.num};
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:'',five:false});S.tab=b.dataset.tab;save();home()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:b.dataset.tab==='subj'?'공통수학1':'',five:false});S.tab=b.dataset.tab;save();home()};
 $('#filters').onclick=e=>{const b=e.target.closest('.chip');if(!b||!b.dataset.k)return;const k=b.dataset.k;
   if(k==='type'){setType(filt.type===b.dataset.v?'':b.dataset.v);return}
   if(k==='subj'){filt[k]=b.dataset.v;

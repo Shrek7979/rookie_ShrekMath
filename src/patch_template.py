@@ -36,7 +36,7 @@ def pre(hexc):
     return '#' + ''.join(f'{round(v*255):02x}' for v in pv)
 
 # 단원·과목별 색 (보이는 색 → 뒤집기 전 색)
-UNIT_COL = {'중학 복습': '#f59e0b', '다항식': '#10b981', '복소수·이차방정식': '#8b5cf6', '이차함수': '#f97316', '여러 방정식·부등식': '#06b6d4',
+UNIT_COL = {'행렬': '#0ea5a4', '중학 복습': '#f59e0b', '다항식': '#10b981', '복소수·이차방정식': '#8b5cf6', '이차함수': '#f97316', '여러 방정식·부등식': '#06b6d4',
             '도형의 방정식': '#3b82f6', '집합과 명제': '#ec4899', '함수': '#14b8a6', '경우의 수·확률·수열': '#84cc16', '기타': '#94a3b8',
             '공통': '#10b981', '확률과 통계': '#f97316', '미적분': '#3b82f6', '기하': '#8b5cf6',
             # 평가원 기출 단원
@@ -375,7 +375,7 @@ rep("if(!['g1','past'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1';\n  cons
     "if(!['g1','past','subj'].includes(S.tab))S.tab='g1';const g1=S.tab==='g1', sj=S.tab==='subj';\n  const essay=S.tab==='essay', japan=S.tab==='japan', past=S.tab==='past'||g1||sj,")
 rep("  mosaic();$('#heroTitle').innerHTML=g1?", "  mosaic();$('#heroTitle').innerHTML=sj?'과목별 기초관: <em>교과서 단원 순서대로</em> 쉬운 문제부터':g1?")
 rep("$('#heroText').textContent=g1?", "$('#heroText').textContent=sj?'2022 개정 교육과정 과목(공통수학1·2, 대수, 미적분Ⅰ, 확률과 통계, 미적분Ⅱ, 기하)별로 고1·고3 학력평가와 평가원 기출을 단원 순서대로 모았어요. 단원마다 ★ 기본 → ★★ 실력 → ★★★ 도전 순이라, 왼쪽부터 차례로 풀면 됩니다.':g1?")
-rep("else if(past)$('#footPast').innerHTML=g1?", "else if(past)$('#footPast').innerHTML=sj?'문항: 시·도교육청 고1(2012~2020)·고3(2021~2025) 전국연합학력평가, 한국교육과정평가원 2022~2026학년도 모의평가·수능 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항은 2022 개정 교육과정의 해당 단원에 맞춰 넣었어요. 행렬(공통수학1)은 아직 문항이 없습니다.<br>기록은 이 브라우저에만 저장됩니다.':g1?")
+rep("else if(past)$('#footPast').innerHTML=g1?", "else if(past)$('#footPast').innerHTML=sj?'문항: 시·도교육청 고1(2012~2020)·고3(2021~2025) 전국연합학력평가, 한국교육과정평가원 2022~2026학년도 모의평가·수능 (문제지 이미지 그대로, 공식 정답표로 자동 채점). 예전 교육과정 문항은 2022 개정 교육과정의 해당 단원에 맞춰 넣었어요. 공통수학1의 행렬·경우의 수 일부는 ShrekMath가 새로 만든 문항입니다.<br>기록은 이 브라우저에만 저장됩니다.':g1?")
 rep("else if(S.tab==='past'||S.tab==='g1'){pool=PAST()", "else if(S.tab==='past'||S.tab==='g1'||S.tab==='subj'){pool=PAST()")
 rep("if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:'',five:false});",
     "if(S.tab!==b.dataset.tab)Object.assign(pfilt,{year:'',mon:'',part:b.dataset.tab==='subj'?'공통수학1':'',five:false});")
@@ -397,6 +397,12 @@ s = s.replace("</style>", """.card .top>span:first-child{min-width:0;white-space
 #tabs button[data-tab="subj"].on{box-shadow:inset 0 -3px 0 #ff9f3a}
 #pPartChips .chip small{opacity:.6;font-size:.78em;margin-left:2px}
 </style>""", 1)
+
+# 창작 문항(own): 과목별 기초관에만, 출처 표기
+rep("&&isG1(x)===isG1(J));", "&&isG1(x)===isG1(J)&&!x.own===!J.own);")
+rep("_jc={jp,pa,g1,no,sj:JLIST.filter(x=>x.c22)};", "_jc={jp,pa:pa.filter(x=>!x.own),g1,no,sj:JLIST.filter(x=>x.c22)};")
+rep("$('#opId').innerHTML=isP?`${isG1(J)?'고1 학력평가':J.id.startsWith('g3')?'고3 학력평가':'평가원 기출'}", "$('#opId').innerHTML=isP?`${isG1(J)?'고1 학력평가':J.own?'ShrekMath 창작':J.id.startsWith('g3')?'고3 학력평가':J.id.startsWith('sd-')?esc(J.univ):'평가원 기출'}")
+rep("<dt>출처</dt><dd>${isG1(J)?`시·도교육청 · ${J.year}년 ${J.month} 고1 전국연합학력평가`:J.id.startsWith('g3')?", "<dt>출처</dt><dd>${isG1(J)?`시·도교육청 · ${J.year}년 ${J.month} 고1 전국연합학력평가`:J.own?'ShrekMath 창작 문항 (2022 개정 교육과정 공통수학1)':J.id.startsWith('sd-')?`${esc(J.univ)} (2023 수능대비 자기주도학습자료 수록)`:J.id.startsWith('g3')?")
 
 open(os.path.join(ROOT, 'template.html'), 'w', encoding='utf-8').write(s)
 print('template.html 생성 (킬러 화면 + 루키 수정)')

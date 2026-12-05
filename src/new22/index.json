@@ -1,0 +1,469 @@
+[
+ {
+  "id": "n22-m01",
+  "unit": "행렬",
+  "num": 1,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "n22-m02",
+  "unit": "행렬",
+  "num": 2,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "10",
+   "12",
+   "14",
+   "16",
+   "18"
+  ],
+  "answer": 5
+ },
+ {
+  "id": "n22-m03",
+  "unit": "행렬",
+  "num": 3,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "6",
+   "8",
+   "10",
+   "12",
+   "14"
+  ],
+  "answer": 5
+ },
+ {
+  "id": "n22-m04",
+  "unit": "행렬",
+  "num": 4,
+  "stars": 1,
+  "choice": false,
+  "answer": 7
+ },
+ {
+  "id": "n22-m05",
+  "unit": "행렬",
+  "num": 5,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "2",
+   "4",
+   "6",
+   "8",
+   "10"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "n22-m06",
+  "unit": "행렬",
+  "num": 6,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "-1",
+   "0",
+   "1",
+   "2",
+   "3"
+  ],
+  "answer": 4
+ },
+ {
+  "id": "n22-m07",
+  "unit": "행렬",
+  "num": 7,
+  "stars": 1,
+  "choice": false,
+  "answer": 11
+ },
+ {
+  "id": "n22-m08",
+  "unit": "행렬",
+  "num": 8,
+  "stars": 2,
+  "choice": false,
+  "answer": 15
+ },
+ {
+  "id": "n22-m09",
+  "unit": "행렬",
+  "num": 9,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "60",
+   "63",
+   "66",
+   "69",
+   "72"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "n22-m10",
+  "unit": "행렬",
+  "num": 10,
+  "stars": 2,
+  "choice": false,
+  "answer": 7
+ },
+ {
+  "id": "n22-m11",
+  "unit": "행렬",
+  "num": 11,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "0",
+   "2",
+   "4",
+   "6",
+   "8"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-m12",
+  "unit": "행렬",
+  "num": 12,
+  "stars": 2,
+  "choice": false,
+  "answer": 6
+ },
+ {
+  "id": "n22-m13",
+  "unit": "행렬",
+  "num": 13,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "-2",
+   "-1",
+   "0",
+   "1",
+   "2"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "n22-m14",
+  "unit": "행렬",
+  "num": 14,
+  "stars": 2,
+  "choice": false,
+  "answer": 52
+ },
+ {
+  "id": "n22-m15",
+  "unit": "행렬",
+  "num": 15,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "-18",
+   "-16",
+   "-14",
+   "-12",
+   "-10"
+  ],
+  "answer": 5
+ },
+ {
+  "id": "n22-m16",
+  "unit": "행렬",
+  "num": 16,
+  "stars": 3,
+  "choice": false,
+  "answer": 3
+ },
+ {
+  "id": "n22-m17",
+  "unit": "행렬",
+  "num": 17,
+  "stars": 3,
+  "choice": false,
+  "answer": 64
+ },
+ {
+  "id": "n22-m18",
+  "unit": "행렬",
+  "num": 18,
+  "stars": 3,
+  "choice": true,
+  "ch": [
+   "4",
+   "6",
+   "8",
+   "10",
+   "12"
+  ],
+  "answer": 5
+ },
+ {
+  "id": "n22-m19",
+  "unit": "행렬",
+  "num": 19,
+  "stars": 2,
+  "choice": false,
+  "answer": 17
+ },
+ {
+  "id": "n22-m20",
+  "unit": "행렬",
+  "num": 20,
+  "stars": 3,
+  "choice": true,
+  "ch": [
+   "-5",
+   "-4",
+   "-3",
+   "-2",
+   "-1"
+  ],
+  "answer": 5
+ },
+ {
+  "id": "n22-c01",
+  "unit": "경우의 수",
+  "num": 1,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "8",
+   "12",
+   "15",
+   "18",
+   "20"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c02",
+  "unit": "경우의 수",
+  "num": 2,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c03",
+  "unit": "경우의 수",
+  "num": 3,
+  "stars": 1,
+  "choice": false,
+  "answer": 12
+ },
+ {
+  "id": "n22-c04",
+  "unit": "경우의 수",
+  "num": 4,
+  "stars": 1,
+  "choice": true,
+  "ch": [
+   "30",
+   "35",
+   "40",
+   "45",
+   "50"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "n22-c05",
+  "unit": "경우의 수",
+  "num": 5,
+  "stars": 1,
+  "choice": false,
+  "answer": 120
+ },
+ {
+  "id": "n22-c06",
+  "unit": "경우의 수",
+  "num": 6,
+  "stars": 1,
+  "choice": false,
+  "answer": 35
+ },
+ {
+  "id": "n22-c07",
+  "unit": "경우의 수",
+  "num": 7,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "48",
+   "60",
+   "72",
+   "84",
+   "96"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "n22-c08",
+  "unit": "경우의 수",
+  "num": 8,
+  "stars": 2,
+  "choice": false,
+  "answer": 72
+ },
+ {
+  "id": "n22-c09",
+  "unit": "경우의 수",
+  "num": 9,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "36",
+   "42",
+   "48",
+   "54",
+   "60"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c10",
+  "unit": "경우의 수",
+  "num": 10,
+  "stars": 2,
+  "choice": false,
+  "answer": 30
+ },
+ {
+  "id": "n22-c11",
+  "unit": "경우의 수",
+  "num": 11,
+  "stars": 2,
+  "choice": false,
+  "answer": 31
+ },
+ {
+  "id": "n22-c12",
+  "unit": "경우의 수",
+  "num": 12,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "6",
+   "8",
+   "10",
+   "12",
+   "15"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c13",
+  "unit": "경우의 수",
+  "num": 13,
+  "stars": 2,
+  "choice": false,
+  "answer": 8
+ },
+ {
+  "id": "n22-c14",
+  "unit": "경우의 수",
+  "num": 14,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "8",
+   "9",
+   "10",
+   "11",
+   "12"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c15",
+  "unit": "경우의 수",
+  "num": 15,
+  "stars": 2,
+  "choice": false,
+  "answer": 56
+ },
+ {
+  "id": "n22-c16",
+  "unit": "경우의 수",
+  "num": 16,
+  "stars": 3,
+  "choice": true,
+  "ch": [
+   "6",
+   "8",
+   "9",
+   "12",
+   "15"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c17",
+  "unit": "경우의 수",
+  "num": 17,
+  "stars": 3,
+  "choice": false,
+  "answer": 108
+ },
+ {
+  "id": "n22-c18",
+  "unit": "경우의 수",
+  "num": 18,
+  "stars": 3,
+  "choice": true,
+  "ch": [
+   "24",
+   "30",
+   "36",
+   "42",
+   "48"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "n22-c19",
+  "unit": "경우의 수",
+  "num": 19,
+  "stars": 2,
+  "choice": true,
+  "ch": [
+   "48",
+   "54",
+   "60",
+   "66",
+   "72"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "n22-c20",
+  "unit": "경우의 수",
+  "num": 20,
+  "stars": 3,
+  "choice": false,
+  "answer": 72
+ }
+]

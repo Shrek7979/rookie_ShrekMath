@@ -55,7 +55,7 @@ def blocks(html):
 
 
 C22 = {   # 2022 개정 교육과정 과목별 단원 (앞에서부터 차례로)
-    '공통수학1': ['중학 복습', '다항식', '복소수와 이차방정식', '이차방정식과 이차함수', '여러 가지 방정식과 부등식', '경우의 수'],
+    '공통수학1': ['중학 복습', '다항식', '복소수와 이차방정식', '이차방정식과 이차함수', '여러 가지 방정식과 부등식', '경우의 수', '행렬'],
     '공통수학2': ['도형의 방정식', '집합과 명제', '함수와 그래프'],
     '대수': ['지수함수와 로그함수', '삼각함수', '수열'],
     '미적분Ⅰ': ['함수의 극한과 연속', '미분', '적분'],
@@ -75,6 +75,7 @@ U_22 = {'지수·로그': ('대수', '지수함수와 로그함수'), '삼각함
 
 def c22_of(x):
     """예전 단원 이름 → 2022 개정 (과목, 단원). 맞는 곳이 없으면 (None, None)"""
+    if x.get('own'): return ('공통수학1', x['unit'])
     if x['part'] == '고1':
         if x['subj'] in G1_22: return G1_22[x['subj']]
         if x['subj'] == '경우의 수·확률·수열':
@@ -145,12 +146,20 @@ def main():
         J.append({'kind': 'past', 'id': x['id'], 'year': x['year'], 'month': x['month'], 'num0': x['num'], 'stars': {24: 1, 25: 2, 26: 2, 27: 3}[x['num']],
                   'univ': f"{x['year']}년 {x['month']} 고3 학력평가", 'track': f"{x['part']} {x['num']}번 · {u}", 'unit': u, 'part': x['part'], 'subj': x['part'],
                   'text': f"{x['year']}년 {x['month']} 고3 학력평가 {x['part']} {x['num']}번", 'answer': x['answer'], 'choice': x['choice'], 'src': G3S})
+    # ShrekMath 창작: 2022 개정 공통수학1 행렬·경우의 수 (src/new22, 과목별 기초관에만)
+    N22 = os.path.join(ROOT, 'src', 'new22')
+    for x in json.load(open(os.path.join(N22, 'index.json'), encoding='utf-8')):
+        if x['id'] not in expls: continue
+        J.append({'kind': 'past', 'own': 1, 'id': x['id'], 'year': '2026', 'month': '창작', 'num0': x['num'], 'stars': x['stars'],
+                  'univ': 'ShrekMath 창작', 'track': f"{x['unit']} {x['num']}번", 'unit': x['unit'], 'part': '공통수학1', 'subj': '공통수학1',
+                  'text': f"공통수학1 {x['unit']} {x['num']}번", 'answer': x['answer'], 'choice': x['choice'], 'src': N22})
     # 2022 개정 교육과정 과목·단원 (과목별 기초관): c22=과목, u22=단원, uo=단원 순서
     for x in J:
         c, u = c22_of(x)
         if c: x['c22'], x['u22'], x['uo'] = c, u, C22[c].index(u)
         # 카드 위 짧은 출처 표시 (한 줄에 들어가게)
-        if x['part'] == '고1': x['lab'] = f"{x['year']}년 {x['month']}"
+        if x.get('own'): x['lab'] = '✏️ 창작'
+        elif x['part'] == '고1': x['lab'] = f"{x['year']}년 {x['month']}"
         elif x['id'].startswith('g3'): x['lab'] = f"{x['year']}년 {x['month']} 학평"
         elif x['id'].startswith('sd-'): x['lab'] = x['univ'].replace(' 고3 학력평가', ' 학평').replace(' 모의고사', '')
         else: x['lab'] = f"{x['year']} " + ('수능' if x['month'] == '11월' else x['month'] + ' 모평')
